@@ -2,6 +2,7 @@ import vscode from 'vscode';
 import { init } from 'vscode-nls-i18n';
 
 import commands from './commands';
+import { ExternalAppEditorProvider } from './customEditorProvider';
 import { logger } from './utils/logger';
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -18,6 +19,13 @@ export function activate(context: vscode.ExtensionContext): void {
             vscode.commands.registerCommand(command.identifier!, command.handler),
         );
     });
+
+    context.subscriptions.push(
+        vscode.window.registerCustomEditorProvider(
+            'openInExternalApp.defaultOpen',
+            new ExternalAppEditorProvider(),
+        ),
+    );
 }
 
 export function deactivate(): void {

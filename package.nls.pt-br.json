@@ -1,6 +1,8 @@
 {
     "cmd.open": "Abrir em aplicativo externo",
     "cmd.openMultiple": "Abrir em múltiplos aplicativos externos",
+    "cmd.setDefaultEditor": "Alternar aplicativo externo como editor padrão",
+    "customEditor.displayName": "Abrir em aplicativo externo",
 
     "msg.error.configFormat": "O formato de configuração da extensão não está correto!",
     "msg.error.sameTitleMultipleApp": "Não é permitido definir duas aplicações usando o mesmo título, por favor, corrija sua configuração primeiro!",

@@ -1,5 +1,5 @@
 import type { ExecOptions } from 'node:child_process';
-import { exec as _exec } from 'node:child_process';
+import { exec as _exec, execFile as _execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
 import type { Options as OpenOptions } from 'open';
@@ -16,26 +16,54 @@ export function isObject(value: any) {
 }
 
 export const exec = promisify(_exec);
+export const execFile = promisify(_execFile);
 
-function openByPkg(filePath: string, options?: OpenOptions) {
+async function openByPkg(filePath: string, options?: OpenOptions) {
+    logger.info(`open file by open pkg, filePath: "${filePath}"`);
     logger.info(`open file by open pkg, options:\n${JSON.stringify(options, undefined, 4)}`);
-    return _open(filePath, options);
+    logger.info(
+        `open file by open pkg, filePath charCodes: ${[...filePath].map((c) => c.codePointAt(0))}`,
+    );
+    try {
+        const result = await _open(filePath, options);
+        logger.info(`open pkg returned successfully, result type: ${typeof result}`);
+        return result;
+    } catch (error) {
+        logger.error(`open pkg threw error: ${error}`);
+        throw error;
+    }
 }
 
 async function openByBuiltinApi(filePath: string) {
-    // On Windows, vscode.env.openExternal cannot handle non-ASCII characters (e.g. Chinese) in file paths.
-    // Fallback to open pkg which uses ShellExecute and handles Unicode paths correctly.
-    // https://github.com/microsoft/vscode/issues/88273
-    if (isWindows && /[\u0080-\uFFFF]/.test(filePath)) {
-        logger.info('file path contains non-ASCII characters, fallback to open pkg on Windows');
-        return openByPkg(filePath);
+    const hasNonAscii = /[\u0080-\uFFFF]/.test(filePath);
+    logger.info(
+        `openByBuiltinApi: filePath="${filePath}", isWindows=${isWindows}, hasNonAscii=${hasNonAscii}`,
+    );
+    if (isWindows && hasNonAscii) {
+        // The `open` npm package fails with `spawn UNKNOWN` on some Windows environments
+        // due to spawning `powershell` without `.exe` extension and en-dash bug.
+        // Use `cmd /c start` directly which handles Unicode paths natively.
+        logger.info('file path contains non-ASCII characters, fallback to cmd start on Windows');
+        try {
+            await execFile('cmd', ['/c', 'start', '', filePath]);
+            logger.info('cmd start executed successfully');
+        } catch (error) {
+            logger.error(`cmd start failed: ${error}`);
+            throw error;
+        }
+        return;
     }
-    logger.info('open file by vscode builtin api');
-    return vscode.env.openExternal(Uri.file(filePath));
+    const uri = Uri.file(filePath);
+    logger.info(`open file by vscode builtin api, uri=${uri.toString()}, uri.fsPath=${uri.fsPath}`);
+    return vscode.env.openExternal(uri);
 }
 
 export async function open(filePath: string, appConfig?: string | ExternalAppConfig) {
-    logger.info(`opened file is: "${filePath}"`);
+    logger.info(
+        `open() called, filePath="${filePath}", appConfig type=${typeof appConfig}, isWindows=${isWindows}, remoteName=${
+            vscode.env.remoteName
+        }`,
+    );
 
     // Convert WSL path to Windows path if needed (only once at the beginning)
     // Default is true to support Windows applications in WSL (the most common use case)
@@ -126,7 +154,8 @@ export async function open(filePath: string, appConfig?: string | ExternalAppCon
     } else if (isWslRemote) {
         await openByPkg(convertedPath);
     } else {
-        // On Windows, openByBuiltinApi internally falls back to open pkg for non-ASCII paths.
+        // On Windows, openByBuiltinApi internally falls back to cmd start for non-ASCII paths.
+        logger.info('taking default path: openByBuiltinApi');
         await openByBuiltinApi(convertedPath);
     }
 }

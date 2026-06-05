@@ -70,6 +70,9 @@
         "code runner"
     ],
     "main": "./out/src/extension.js",
+    "activationEvents": [
+        "onCustomEditor:openInExternalApp.defaultOpen"
+    ],
     "scripts": {
         "vscode:prepublish": "pnpm esbuild:base --minify",
         "preinstall": "npx only-allow pnpm",
@@ -96,6 +99,10 @@
             {
                 "command": "openInExternalApp.openMultiple",
                 "title": "%cmd.openMultiple%"
+            },
+            {
+                "command": "openInExternalApp.setDefaultEditor",
+                "title": "%cmd.setDefaultEditor%"
             }
         ],
         "menus": {
@@ -116,6 +123,18 @@
                 }
             ]
         },
+        "customEditors": [
+            {
+                "viewType": "openInExternalApp.defaultOpen",
+                "displayName": "%customEditor.displayName%",
+                "selector": [
+                    {
+                        "filenamePattern": "*"
+                    }
+                ],
+                "priority": "option"
+            }
+        ],
         "configuration": {
             "title": "%cmd.open%",
             "type": "Object",

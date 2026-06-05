@@ -1,6 +1,8 @@
 {
     "cmd.open": "在外部应用中打开",
     "cmd.openMultiple": "在多个外部应用中打开",
+    "cmd.setDefaultEditor": "切换外部应用为默认编辑器",
+    "customEditor.displayName": "在外部应用中打开",
 
     "msg.error.configFormat": "你的插件配置格式不正确！",
     "msg.error.sameTitleMultipleApp": "不允许配置多个应用使用同一个标题，请先修复配置！",

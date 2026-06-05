@@ -103,6 +103,9 @@ export default async function openInExternalApp(
     if (!uri) return;
 
     const { fsPath: filePath } = uri;
+    logger.info(
+        `openInExternalApp: uri.scheme=${uri.scheme}, uri.path=${uri.path}, uri.fsPath=${uri.fsPath}, filePath="${filePath}"`,
+    );
 
     // when there is configuration map to it's extension, use [open](https://github.com/sindresorhus/open)
     // except for configured appConfig.isElectronApp option

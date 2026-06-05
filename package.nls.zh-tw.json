@@ -1,6 +1,8 @@
 {
     "cmd.open": "在應用程式中開啟",
     "cmd.openMultiple": "在多個應用程式中開啟",
+    "cmd.setDefaultEditor": "切換外部應用程式為預設編輯器",
+    "customEditor.displayName": "在應用程式中開啟",
 
     "msg.error.configFormat": "擴充設定檔格式錯誤！",
     "msg.error.sameTitleMultipleApp": "不允許多個應用程式使用同一個標題，請先修改設定！",
